@@ -49,17 +49,40 @@ button.secondary { background:#e4e4e4; color:var(--fg); }
 .cheat-table thead th { color:#555; border-bottom:1px solid #bbb; }
 .cheat-table tbody th { font-weight:600; color:#555; }
 
+.cheat-toggle { display:none; }
+
 @media (max-width:900px) {
   .split { grid-template-columns:minmax(0,1fr); padding:0 1rem; }
   .cheatsheet { position:static; max-height:none; overflow-y:visible; }
+  /* Stacked under the page, so it starts closed behind a button */
+  .cheat-toggle { display:inline-block; }
+  .cheatsheet.collapsed .cheat-header { margin-bottom:0; }
+  .cheatsheet.collapsed .cheat-tabs,
+  .cheatsheet.collapsed > :not(.cheat-header) { display:none; }
 }
 
-/* hoverable words + tooltip */
-.word { position:relative; border-bottom:1px dotted #999; cursor:help; }
-.word:hover::after {
-  content: attr(data-tip);
-  position:absolute; left:50%; bottom:130%; transform:translateX(-50%);
-  width:max-content; max-width:260px; white-space:pre-line;
-  background:#222; color:#fff; font-size:.85rem; line-height:1.4;
-  padding:.5rem .7rem; border-radius:6px; z-index:10; pointer-events:none;
+/* Wide tables are drawn twice in cheatsheet.js: whole, and split in two halves */
+.cheat-narrow { display:none; }
+.cheat-narrow + .cheat-narrow { margin-top:-.2rem; }
+
+@media (max-width:700px) {
+  .cheat-wide { display:none; }
+  .cheat-narrow { display:block; }
+  .cheatsheet { padding:1rem .6rem; }
+  .cheat-table table { font-size:.82rem; }
+  .cheat-table th, .cheat-table td { padding:.25rem .3rem; white-space:normal; }
+  /* Verb names stay in view if a table still has to scroll */
+  .cheat-table tbody th { position:sticky; left:0; background:var(--card); }
 }
+
+/* words with definitions; common.js places the bubble */
+.word { border-bottom:1px dotted #999; cursor:help; }
+@media (hover:none) { .word { cursor:pointer; } }
+.word-tip {
+  position:absolute; z-index:10; pointer-events:none;
+  width:max-content; max-width:min(260px, calc(100vw - 1rem));
+  white-space:pre-line; overflow-wrap:anywhere;
+  background:#222; color:#fff; font-size:.85rem; line-height:1.4;
+  padding:.5rem .7rem; border-radius:6px;
+}
+.word-tip[hidden] { display:none; }

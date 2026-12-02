@@ -1,6 +1,8 @@
 // The grammar panel beside each page's content. Needs common.js and <aside id="cheatsheet">.
 const CHEATSHEET_LANG_KEY = "linguaLabCheatsheetLang";
 let cheatsheetData = null, cheatsheetLang = "it";
+// On narrow screens the panel sits under the page and starts closed (see style.css)
+let cheatsheetOpen = false;
 
 try {
   const saved = localStorage.getItem(CHEATSHEET_LANG_KEY);
@@ -13,9 +15,9 @@ function cheatElement(tag, text) {
   return el;
 }
 
-function renderCheatTable(table) {
+function renderCheatTable(table, className = "cheat-table") {
   const wrap = cheatElement("div");
-  wrap.className = "cheat-table";
+  wrap.className = className;
   const el = cheatElement("table");
   if (table.caption) el.appendChild(cheatElement("caption", table.caption));
 
@@ -44,12 +46,33 @@ function renderCheatTable(table) {
   return wrap;
 }
 
+// Tables with a column per person are too wide for a phone, so they also get a
+// singular half and a plural half. style.css shows one version or the other.
+const SPLIT_FROM_COLUMNS = 7;
+
+function columns(table, from, to, caption) {
+  const pick = row => [row[0], ...row.slice(from, to)];
+  return { caption, headers: pick(table.headers), rows: table.rows.map(pick) };
+}
+
+function renderCheatTables(table) {
+  if (table.headers.length < SPLIT_FROM_COLUMNS) return [renderCheatTable(table)];
+  const middle = 1 + Math.ceil((table.headers.length - 1) / 2);
+  return [
+    renderCheatTable(table, "cheat-table cheat-wide"),
+    renderCheatTable(columns(table, 1, middle, table.caption), "cheat-table cheat-narrow"),
+    renderCheatTable(columns(table, middle, table.headers.length), "cheat-table cheat-narrow"),
+  ];
+}
+
 function renderCheatSection(section, open) {
   const details = cheatElement("details");
   details.open = open;
   details.appendChild(cheatElement("summary", section.title));
   if (section.intro) details.appendChild(cheatElement("p", section.intro));
-  for (const table of section.tables || []) details.appendChild(renderCheatTable(table));
+  for (const table of section.tables || []) {
+    for (const el of renderCheatTables(table)) details.appendChild(el);
+  }
   if (section.notes) {
     const list = cheatElement("ul");
     for (const note of section.notes) list.appendChild(cheatElement("li", note));
@@ -62,10 +85,23 @@ function renderCheatsheet() {
   const panel = document.getElementById("cheatsheet");
   if (!cheatsheetData) return;
   panel.innerHTML = "";
+  panel.classList.toggle("collapsed", !cheatsheetOpen);
 
   const header = cheatElement("div");
   header.className = "cheat-header";
   header.appendChild(cheatElement("h2", "Grammar cheatsheet"));
+  const toggle = cheatElement("button", cheatsheetOpen ? "Hide" : "Show");
+  toggle.type = "button";
+  toggle.className = "cheat-toggle secondary";
+  toggle.setAttribute("aria-expanded", cheatsheetOpen);
+  toggle.setAttribute("aria-controls", "cheatsheet");
+  toggle.onclick = () => {
+    // No re-render, so sections the learner opened stay open
+    cheatsheetOpen = !cheatsheetOpen;
+    panel.classList.toggle("collapsed", !cheatsheetOpen);
+    toggle.textContent = cheatsheetOpen ? "Hide" : "Show";
+    toggle.setAttribute("aria-expanded", cheatsheetOpen);
+  };
   const tabs = cheatElement("div");
   tabs.className = "cheat-tabs";
   for (const lang of ["it", "fr"]) {
@@ -80,6 +116,7 @@ function renderCheatsheet() {
     tabs.appendChild(tab);
   }
   header.appendChild(tabs);
+  header.appendChild(toggle);
   panel.appendChild(header);
 
   cheatsheetData[cheatsheetLang].sections.forEach((section, i) => {

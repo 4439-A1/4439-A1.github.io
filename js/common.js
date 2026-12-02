@@ -31,8 +31,75 @@ function definitionText(entry, lang) {
   return `${entry.word}${ipa}\n🇬🇧 ${entry.en}` + (entry.native ? `\n${lang === "it" ? "🇮🇹" : "🇫🇷"} ${entry.native}` : "");
 }
 
+// One definition bubble for the whole page: hover with a mouse, tap on a phone
+let wordTip = null, tipWord = null, lastPointer = "mouse";
+
+function showWordTip(span) {
+  if (!wordTip) {
+    wordTip = document.createElement("div");
+    wordTip.className = "word-tip";
+    wordTip.setAttribute("role", "tooltip");
+    document.body.appendChild(wordTip);
+  }
+  tipWord = span;
+  wordTip.textContent = span.dataset.tip;
+  wordTip.hidden = false;
+
+  // Above the word if it fits, otherwise below, and never past the screen's edges
+  const gap = 8, margin = 8;
+  const word = span.getBoundingClientRect(), tip = wordTip.getBoundingClientRect();
+  const pageWidth = document.documentElement.clientWidth;
+  let left = word.left + word.width / 2 - tip.width / 2;
+  left = Math.max(margin, Math.min(left, pageWidth - tip.width - margin));
+  let top = word.top - tip.height - gap;
+  if (top < margin) top = word.bottom + gap;
+  wordTip.style.left = `${left + window.scrollX}px`;
+  wordTip.style.top = `${top + window.scrollY}px`;
+}
+
+function hideWordTip() {
+  if (wordTip) wordTip.hidden = true;
+  tipWord = null;
+}
+
+function setUpWordTips(container) {
+  if (container.dataset.tips) return;
+  container.dataset.tips = "on";
+  // Listeners on the sentence itself: iOS won't send taps on plain text up to the document
+  container.addEventListener("pointerover", e => {
+    const span = e.target.closest?.(".word");
+    if (span && e.pointerType === "mouse") showWordTip(span);
+  });
+  container.addEventListener("pointerout", e => {
+    if (e.pointerType === "mouse" && e.target.closest?.(".word") === tipWord) hideWordTip();
+  });
+  // Safari doesn't always say on a click whether it came from a finger, so note it here
+  container.addEventListener("pointerdown", e => { lastPointer = e.pointerType; });
+  container.addEventListener("click", e => {
+    const span = e.target.closest?.(".word");
+    if (!span) return;
+    // A tap on the open word closes it; a mouse click keeps the hover bubble open
+    const isOpen = span === tipWord && !wordTip.hidden;
+    isOpen && lastPointer !== "mouse" ? hideWordTip() : showWordTip(span);
+  });
+}
+
+// Touching anywhere else closes it. iOS sends no click for taps on plain text, but always a pointerdown.
+document.addEventListener("pointerdown", e => {
+  if (!e.target.closest?.(".word")) hideWordTip();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideWordTip(); });
+// iOS resizes the window while scrolling as its toolbar hides, so only react to a real width change
+let tipPageWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth !== tipPageWidth) hideWordTip();
+  tipPageWidth = window.innerWidth;
+});
+
 // Turn a sentence into hoverable spans (only for it/fr)
 function renderWords(container, sentence, lang, dict, blankWord = null) {
+  setUpWordTips(container);
+  hideWordTip();
   container.innerHTML = "";
   const tokens = sentence.match(/[\p{L}'’]+|[^\p{L}'’]+/gu) || [];
   let blankDone = false;
