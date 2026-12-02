@@ -1,5 +1,7 @@
 let sentences = [], dict = {}, current = null, score = 0, total = 0, answered = false;
 let blank = "", alternatives = [], lastTyped = "";
+const review = loadReview();   // See review.js
+let missedBefore;              // The question's review state before a miss, so "My answer was right" can undo it
 const ACCEPTED_KEY = "linguaLabAccepted";
 const $ = id => document.getElementById(id);
 
@@ -16,6 +18,7 @@ async function init() {
     loadJSON("data/sentences.json"),
     loadJSON("data/dictionary.json"),
   ]);
+  pruneReview(review, sentences);
   $("fromLang").onchange = $("toLang").onchange = languagesChanged;
   $("swap").onclick = () => {
     [$("fromLang").value, $("toLang").value] = [$("toLang").value, $("fromLang").value];
@@ -42,14 +45,15 @@ function nextQuestion() {
   if (from === to) { $("feedback").textContent = "Pick two different languages."; return; }
   const pool = sentences.filter(s => s[from] && s[to] && s.blanks?.[to]?.length);
   if (!pool.length) { $("feedback").textContent = "No questions found. Try reloading the page."; return; }
-  current = pool[Math.floor(Math.random() * pool.length)];
+  const next = pickNext(review, pool, to, Math.random, current?.en);
+  saveReview(review);
+  current = next.sentence;
+  blank = next.blank;
   answered = false;
 
   $("sourceLabel").textContent = LANG_NAMES[from];
   $("targetLabel").textContent = LANG_NAMES[to];
   renderWords($("source"), current[from], from, dict);
-  const blanks = current.blanks[to];
-  blank = blanks[Math.floor(Math.random() * blanks.length)];
   alternatives = current.also?.[to]?.[blank.toLowerCase()] || [];
   renderWords($("target"), current[to], to, dict, blank);
   $("feedback").textContent = ""; $("feedback").className = "";
@@ -75,12 +79,15 @@ function check() {
     score++;
     $("feedback").textContent = "✓ Correct!" + (others.length ? ` Also correct: ${others.join(", ")}` : "");
     $("feedback").className = "ok";
+    recordCorrect(review, $("toLang").value, current.en, blank);
   } else {
     const also = alternatives.length ? ` (also correct: ${alternatives.join(", ")})` : "";
     $("feedback").textContent = `✗ The answer was "${input.dataset.answer}"${also}`;
     $("feedback").className = "bad";
     $("markRight").hidden = !lastTyped;
+    missedBefore = recordMiss(review, $("toLang").value, current.en, blank);
   }
+  saveReview(review);
   showDefinition();
   $("score").textContent = score; $("total").textContent = total;
 }
@@ -90,6 +97,10 @@ function markRight() {
   try { localStorage.setItem(ACCEPTED_KEY, JSON.stringify([...accepted])); } catch {}
   score++;
   $("score").textContent = score;
+  const to = $("toLang").value;
+  undoMiss(review, to, current.en, blank, missedBefore);
+  recordCorrect(review, to, current.en, blank);
+  saveReview(review);
   $("feedback").textContent = "✓ Counted as correct. This browser will accept it here from now on.";
   $("feedback").className = "ok";
   $("markRight").hidden = true;
@@ -102,6 +113,8 @@ function reveal() {
   showDefinition();
   if (!answered) {
     total++; answered = true; $("total").textContent = total;
+    recordMiss(review, $("toLang").value, current.en, blank);
+    saveReview(review);
     if (alternatives.length) $("feedback").textContent = `Also correct: ${alternatives.join(", ")}`;
   }
 }
