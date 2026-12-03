@@ -24,6 +24,24 @@ button.secondary { background:#e4e4e4; color:var(--fg); }
 #definition:empty { display:none; }
 .score { color:#777; font-size:.9rem; }
 
+/* conjugation drill */
+.drill-tenses { border:1px solid #ddd; border-radius:10px; padding:.6rem 1rem .8rem; margin:0 0 1.5rem; }
+.drill-tenses legend { font-size:.8rem; text-transform:uppercase; color:#777; padding:0 .3rem; }
+#tenses { display:flex; flex-wrap:wrap; gap:.4rem 1.2rem; }
+#tenses label { white-space:nowrap; cursor:pointer; }
+#tenses .all-tenses { flex-basis:100%; font-weight:600; }
+.drill-verb { font-size:1.5rem; font-weight:600; margin:.25rem 0 .75rem; }
+.drill-meaning { font-size:1rem; font-weight:400; color:#777; }
+.drill-line { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; font-size:1.2rem; margin:0; }
+.drill-person { min-width:4.5em; }
+.drill-line .blank { text-align:left; }
+.drill-example { border-left:3px solid #ddd; padding:.1rem 0 .1rem .8rem; margin:0 0 1rem; }
+.drill-example[hidden] { display:none; }
+.drill-sentence { font-size:1.1rem; margin:0 0 .25rem; }
+.drill-english { color:#777; font-style:italic; margin:0; }
+.drill-gap { color:#777; }
+.drill-gap.filled { color:var(--accent); font-weight:600; }
+
 .footer { max-width:760px; margin:2rem auto; padding:0 1rem; color:#777; font-size:.8rem; }
 .footer a { color:inherit; }
 

@@ -22,9 +22,10 @@ function emptyReview() {
 }
 
 // Saved progress is only a convenience, so anything unreadable starts afresh
-function loadReview() {
+// Each page keeps its own list under its own key, because pruneReview drops what that page doesn't know
+function loadReview(storageKey = REVIEW_KEY) {
   try {
-    const saved = JSON.parse(localStorage.getItem(REVIEW_KEY));
+    const saved = JSON.parse(localStorage.getItem(storageKey));
     if (saved?.version !== 1 || typeof saved.count !== "number" || typeof saved.items !== "object") return emptyReview();
     for (const [key, item] of Object.entries(saved.items)) {
       const ok = item && typeof item.boost === "number" && typeof item.due === "number" && typeof item.streak === "number"
@@ -37,8 +38,8 @@ function loadReview() {
   }
 }
 
-function saveReview(state) {
-  try { localStorage.setItem(REVIEW_KEY, JSON.stringify(state)); } catch {}
+function saveReview(state, storageKey = REVIEW_KEY) {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
 }
 
 // The data is regenerated from time to time, so forget questions that no longer exist

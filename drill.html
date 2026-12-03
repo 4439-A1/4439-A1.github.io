@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conjugation drill · Lingua Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html" class="brand">Lingua Lab</a>
+    <a href="quiz.html">Quiz</a>
+    <a href="drill.html" class="active">Drill</a>
+  </nav>
+  <main class="container">
+    <h1>Conjugation drill</h1>
+
+    <section class="drill-settings">
+      <div class="controls">
+        <label>Language
+          <select id="drillLang">
+            <option value="it">Italian</option>
+            <option value="fr">French</option>
+          </select>
+        </label>
+        <label>Verbs
+          <select id="drillKind">
+            <option value="all">Regular and irregular</option>
+            <option value="regular">Regular only</option>
+            <option value="irregular">Irregular only</option>
+          </select>
+        </label>
+      </div>
+      <fieldset class="drill-tenses">
+        <legend>Tenses</legend>
+        <div id="tenses"></div>
+      </fieldset>
+    </section>
+
+    <section class="quiz-box">
+      <p class="label" id="tense"></p>
+      <p class="drill-verb"><span id="verb"></span> <span class="drill-meaning" id="meaning"></span></p>
+      <div class="drill-example" id="example" hidden>
+        <p class="drill-sentence" id="exampleText"></p>
+        <p class="drill-english" id="exampleEnglish"></p>
+      </div>
+      <p class="drill-line">
+        <span class="drill-person" id="person"></span>
+        <input id="answer" class="blank" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"
+               aria-labelledby="verb person">
+      </p>
+
+      <div class="actions">
+        <button id="check">Check</button>
+        <button id="reveal" class="secondary">Show answer</button>
+        <button id="next" class="secondary">Next →</button>
+      </div>
+      <p id="feedback"></p>
+      <p class="score">Score: <span id="score">0</span> / <span id="total">0</span></p>
+    </section>
+  </main>
+  <footer class="footer">
+    <p>Example sentences from <a href="https://tatoeba.org/">Tatoeba</a>
+       (<a href="https://creativecommons.org/licenses/by/2.0/fr/">CC BY 2.0 FR</a>).
+       Conjugations checked against <a href="https://www.wiktionary.org/">Wiktionary</a> via
+       <a href="https://kaikki.org/">kaikki.org</a>
+       (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).</p>
+  </footer>
+
+  <script src="js/common.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/drill.js"></script>
+</body>
+</html>
